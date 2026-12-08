@@ -155,7 +155,7 @@ fn test_product_catalog_operations(conn: &mut Connection) -> Result<(), OxidbErr
     let _expensive_products = conn.execute("SELECT name, price FROM products WHERE price > 1000")?;
 
     // Test category-based queries
-    let electronics = conn.execute(
+    let ____electronics = conn.execute(
         "
         SELECT p.name, p.price, c.name as category 
         FROM products p 
@@ -542,7 +542,7 @@ fn test_insufficient_funds_transfer(conn: &mut Connection) -> Result<(), OxidbEr
     conn.execute("BEGIN TRANSACTION")?;
 
     // Check if sufficient funds exist
-    let balance_result = conn.execute(&format!(
+    let ____balance_result = conn.execute(&format!(
         "SELECT balance FROM accounts WHERE id = {} AND balance >= {}",
         from_account, transfer_amount
     ))?;
@@ -568,7 +568,7 @@ fn test_transfer_to_suspended_account(conn: &mut Connection) -> Result<(), Oxidb
     let to_account = 4; // Suspended account
 
     // Check if destination account is active
-    let account_status = conn.execute(&format!(
+    let ____account_status = conn.execute(&format!(
         "SELECT status FROM accounts WHERE id = {} AND status = 'active'",
         to_account
     ))?;
@@ -587,7 +587,7 @@ fn test_transfer_to_suspended_account(conn: &mut Connection) -> Result<(), Oxidb
 /// Test banking audit trail and reporting
 fn test_banking_audit_trail(conn: &mut Connection) -> Result<(), OxidbError> {
     // Transaction history for account
-    let account_history = conn.execute(
+    let ____account_history = conn.execute(
         "
         SELECT t.created_at, t.transaction_type, t.amount, t.description, t.status,
                fa.account_number as from_account, ta.account_number as to_account
@@ -599,7 +599,7 @@ fn test_banking_audit_trail(conn: &mut Connection) -> Result<(), OxidbError> {
     )?;
 
     // Daily transaction summary
-    let daily_summary = conn.execute(
+    let ____daily_summary = conn.execute(
         "
         SELECT transaction_type, COUNT(*) as count, SUM(amount) as total_amount
         FROM transactions
@@ -609,7 +609,7 @@ fn test_banking_audit_trail(conn: &mut Connection) -> Result<(), OxidbError> {
     )?;
 
     // Account balances summary
-    let balance_summary = conn.execute(
+    let ____balance_summary = conn.execute(
         "
         SELECT at.name as account_type, COUNT(a.id) as account_count, 
                SUM(a.balance) as total_balance, AVG(a.balance) as avg_balance
@@ -921,7 +921,7 @@ fn test_social_interactions(conn: &mut Connection) -> Result<(), OxidbError> {
 /// Test feed generation algorithms
 fn test_feed_generation(conn: &mut Connection) -> Result<(), OxidbError> {
     // Generate personalized feed for user 1 (John)
-    let personalized_feed = conn.execute(
+    let ____personalized_feed = conn.execute(
         "
         SELECT p.id, p.content, p.like_count, p.comment_count, u.display_name, p.created_at
         FROM posts p
@@ -934,7 +934,7 @@ fn test_feed_generation(conn: &mut Connection) -> Result<(), OxidbError> {
     )?;
 
     // Generate trending posts
-    let trending_posts = conn.execute(
+    let ____trending_posts = conn.execute(
         "
         SELECT p.id, p.content, p.like_count, p.comment_count, p.share_count,
                u.display_name, p.created_at,
@@ -948,7 +948,7 @@ fn test_feed_generation(conn: &mut Connection) -> Result<(), OxidbError> {
     )?;
 
     // Generate user suggestions (users with similar interests)
-    let user_suggestions = conn.execute(
+    let ____user_suggestions = conn.execute(
         "
         SELECT u.id, u.username, u.display_name, u.follower_count
         FROM users u
@@ -967,7 +967,7 @@ fn test_feed_generation(conn: &mut Connection) -> Result<(), OxidbError> {
 /// Test analytics and insights
 fn test_analytics_and_insights(conn: &mut Connection) -> Result<(), OxidbError> {
     // User engagement metrics
-    let user_engagement = conn.execute(
+    let ____user_engagement = conn.execute(
         "
         SELECT u.username, u.display_name,
                COUNT(p.id) as post_count,
@@ -982,7 +982,7 @@ fn test_analytics_and_insights(conn: &mut Connection) -> Result<(), OxidbError> 
     )?;
 
     // Content performance by type
-    let content_performance = conn.execute(
+    let ____content_performance = conn.execute(
         "
         SELECT post_type,
                COUNT(*) as post_count,
@@ -997,7 +997,7 @@ fn test_analytics_and_insights(conn: &mut Connection) -> Result<(), OxidbError> 
     )?;
 
     // Network analysis
-    let network_stats = conn.execute(
+    let ____network_stats = conn.execute(
         "
         SELECT 
             COUNT(*) as total_follow_relationships,
@@ -1276,7 +1276,7 @@ fn test_user_permissions(conn: &mut Connection) -> Result<(), OxidbError> {
     }
 
     // Test permission checking query
-    let user_permissions = conn.execute(
+    let ____user_permissions = conn.execute(
         "
         SELECT u.username, r.name as role, p.name as permission
         FROM cms_users u
@@ -1313,7 +1313,7 @@ fn test_content_versioning(conn: &mut Connection) -> Result<(), OxidbError> {
     )?;
 
     // Query version history
-    let version_history = conn.execute(
+    let ____version_history = conn.execute(
         "
         SELECT av.version_number, av.title, av.created_at, u.username as created_by
         FROM article_versions av
@@ -1360,8 +1360,8 @@ fn test_media_management(conn: &mut Connection) -> Result<(), OxidbError> {
     }
 
     // Query media by type
-    let images = conn.execute("SELECT * FROM media WHERE mime_type LIKE 'image/%'")?;
-    let videos = conn.execute("SELECT * FROM media WHERE mime_type LIKE 'video/%'")?;
+    let ____images = conn.execute("SELECT * FROM media WHERE mime_type LIKE 'image/%'")?;
+    let ____videos = conn.execute("SELECT * FROM media WHERE mime_type LIKE 'video/%'")?;
 
     println!("✓ Media management completed");
     Ok(())
@@ -1510,7 +1510,7 @@ fn test_event_tracking(conn: &mut Connection) -> Result<(), OxidbError> {
 /// Test user behavior analysis
 fn test_user_behavior_analysis(conn: &mut Connection) -> Result<(), OxidbError> {
     // Analyze user journey
-    let user_journey = conn.execute(
+    let ____user_journey = conn.execute(
         "
         SELECT e.user_id, e.session_id, e.page_url, e.event_type, e.event_data, e.created_at
         FROM events e
@@ -1520,7 +1520,7 @@ fn test_user_behavior_analysis(conn: &mut Connection) -> Result<(), OxidbError> 
     )?;
 
     // Page popularity analysis
-    let page_popularity = conn.execute(
+    let ____page_popularity = conn.execute(
         "
         SELECT page_url, COUNT(*) as views, AVG(load_time) as avg_load_time
         FROM page_views
@@ -1530,7 +1530,7 @@ fn test_user_behavior_analysis(conn: &mut Connection) -> Result<(), OxidbError> 
     )?;
 
     // Device type analysis
-    let device_analysis = conn.execute(
+    let ____device_analysis = conn.execute(
         "
         SELECT device_type, COUNT(*) as sessions, AVG(duration) as avg_duration
         FROM sessions
@@ -1540,7 +1540,7 @@ fn test_user_behavior_analysis(conn: &mut Connection) -> Result<(), OxidbError> 
     )?;
 
     // Event type distribution
-    let event_distribution = conn.execute(
+    let ____event_distribution = conn.execute(
         "
         SELECT event_type, COUNT(*) as count, 
                COUNT(DISTINCT user_id) as unique_users,
@@ -1575,7 +1575,7 @@ fn test_performance_metrics(conn: &mut Connection) -> Result<(), OxidbError> {
     }
 
     // Analyze performance trends
-    let performance_summary = conn.execute(
+    let ____performance_summary = conn.execute(
         "
         SELECT metric_name, 
                AVG(metric_value) as avg_value,
@@ -1595,7 +1595,7 @@ fn test_performance_metrics(conn: &mut Connection) -> Result<(), OxidbError> {
 /// Test real-time dashboard queries
 fn test_real_time_dashboards(conn: &mut Connection) -> Result<(), OxidbError> {
     // Real-time active users (simplified)
-    let active_users = conn.execute(
+    let ____active_users = conn.execute(
         "
         SELECT COUNT(DISTINCT user_id) as active_users
         FROM events
@@ -1604,7 +1604,7 @@ fn test_real_time_dashboards(conn: &mut Connection) -> Result<(), OxidbError> {
     )?;
 
     // Top pages in last hour
-    let top_pages = conn.execute(
+    let ____top_pages = conn.execute(
         "
         SELECT page_url, COUNT(*) as views
         FROM page_views
@@ -1616,7 +1616,7 @@ fn test_real_time_dashboards(conn: &mut Connection) -> Result<(), OxidbError> {
     )?;
 
     // Bounce rate calculation (simplified)
-    let bounce_rate = conn.execute(
+    let ____bounce_rate = conn.execute(
         "
         SELECT 
             COUNT(CASE WHEN page_views = 1 THEN 1 END) * 100.0 / COUNT(*) as bounce_rate
@@ -1626,7 +1626,7 @@ fn test_real_time_dashboards(conn: &mut Connection) -> Result<(), OxidbError> {
     )?;
 
     // Conversion funnel analysis
-    let conversion_funnel = conn.execute("
+    let ____conversion_funnel = conn.execute("
         SELECT 
             SUM(CASE WHEN event_type = 'page_view' AND page_url = '/home' THEN 1 ELSE 0 END) as home_views,
             SUM(CASE WHEN event_type = 'page_view' AND page_url = '/products' THEN 1 ELSE 0 END) as product_views,

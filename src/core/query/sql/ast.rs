@@ -42,6 +42,7 @@ pub struct Assignment {
 pub enum SelectColumn {
     ColumnName(String),
     Asterisk, // For SELECT *
+    QualifiedAsterisk(String), // For SELECT table.*
     AggregateFunction {
         function: AggregateFunction,
         column: Box<SelectColumn>,
@@ -163,6 +164,9 @@ pub enum Statement {
     Insert(InsertStatement),
     Delete(DeleteStatement),
     DropTable(DropTableStatement),
+    TransactionBegin,
+    TransactionCommit,
+    TransactionRollback,
 }
 
 #[derive(Debug, PartialEq, Eq, Clone)]

@@ -10,6 +10,7 @@ mod parse_tests;
 mod select_tests;
 mod translate_tests;
 mod update_tests;
+mod column_comparison;
 
 // Modular parser tests (SOLID principle implementation)
 pub mod parser;

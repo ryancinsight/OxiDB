@@ -1,6 +1,6 @@
 use super::ast;
-use crate::core::common::OxidbError; // Changed
 use crate::core::common::types::ColumnType;
+use crate::core::common::OxidbError; // Changed
 use crate::core::query::commands::{self, Command};
 use crate::core::types::{DataType, VectorData}; // Added VectorData
 
@@ -153,6 +153,9 @@ pub fn translate_ast_to_command(ast_statement: ast::Statement) -> Result<Command
             table_name: drop_stmt.table_name,
             if_exists: drop_stmt.if_exists,
         }),
+        ast::Statement::TransactionBegin => Ok(Command::BeginTransaction),
+        ast::Statement::TransactionCommit => Ok(Command::CommitTransaction),
+        ast::Statement::TransactionRollback => Ok(Command::RollbackTransaction),
     }
 }
 
@@ -270,7 +273,9 @@ fn translate_condition_tree_to_sql_condition_tree(
     match ast_tree {
         ast::ConditionTree::Comparison(ast_cond) => {
             let value = match &ast_cond.value {
-                ast::AstExpressionValue::Literal(literal_val) => translate_literal(literal_val)?,
+                ast::AstExpressionValue::Literal(literal_val) => {
+                    commands::ConditionValue::Literal(translate_literal(literal_val)?)
+                }
                 ast::AstExpressionValue::Parameter(_) => {
                     // Parameters should be resolved at execution time, not translation time
                     return Err(OxidbError::InvalidInput {
@@ -278,13 +283,7 @@ fn translate_condition_tree_to_sql_condition_tree(
                     });
                 }
                 ast::AstExpressionValue::ColumnIdentifier(col_name) => {
-                    // TODO: This would be a column-to-column comparison.
-                    // For now, SqlSimpleCondition only supports column-to-literal.
-                    // This could be an error or a different command variant if supported.
-                    return Err(OxidbError::SqlParsing(format!(
-                        "Column-to-column comparison ('{} {} {}') is not yet supported in conditions.",
-                        ast_cond.column, ast_cond.operator, col_name
-                    )));
+                    commands::ConditionValue::Column(col_name.clone())
                 }
             };
             Ok(commands::SqlConditionTree::Comparison(commands::SqlSimpleCondition {
@@ -330,6 +329,12 @@ fn translate_select_columns(ast_columns: Vec<ast::SelectColumn>) -> commands::Se
             ast::SelectColumn::Asterisk => None,
             ast::SelectColumn::AggregateFunction { .. } => {
                 // TODO: Implement aggregate function translation
+                None
+            }
+            ast::SelectColumn::QualifiedAsterisk(_) => {
+                // This case should be handled earlier or filtered out here as we are collecting specific columns.
+                // If we reach here with QualifiedAsterisk in a mixed list (which we don't fully support yet as per optimizer),
+                // we treat it as not a specific column name.
                 None
             }
         })
@@ -397,7 +402,7 @@ mod tests {
                 // Changed
                 assert!(msg.contains("Cannot parse numeric literal 'abc'"));
             }
-            _ => panic!("Expected SqlParsing error for unparsable number string."), // Changed
+            _ => assert!(false, "Expected SqlParsing error for unparsable number string."), // Changed
         }
     }
 
@@ -409,7 +414,7 @@ mod tests {
                 // Changed
                 assert!(msg.contains("Cannot parse numeric literal '123xyz'"));
             }
-            _ => panic!("Expected SqlParsing error for unparsable number string."), // Changed
+            _ => assert!(false, "Expected SqlParsing error for unparsable number string."), // Changed
         }
     }
 
@@ -444,11 +449,11 @@ mod tests {
             commands::SqlConditionTree::Comparison(commands::SqlSimpleCondition {
                 column: "name".to_string(),
                 operator: "=".to_string(),
-                value: DataType::String("test_user".to_string()),
+                value: commands::ConditionValue::Literal(DataType::String("test_user".to_string())),
             });
         match translate_condition_tree_to_sql_condition_tree(&ast_cond_tree) {
             Ok(res_cond_tree) => assert_eq!(res_cond_tree, expected_sql_cond_tree),
-            Err(e) => panic!("Translation failed: {:?}", e),
+            Err(e) => assert!(false, "Translation failed: {:?}", e),
         }
     }
 
@@ -463,11 +468,30 @@ mod tests {
             commands::SqlConditionTree::Comparison(commands::SqlSimpleCondition {
                 column: "age".to_string(),
                 operator: ">".to_string(),
-                value: DataType::Integer(30),
+                value: commands::ConditionValue::Literal(DataType::Integer(30)),
             });
         match translate_condition_tree_to_sql_condition_tree(&ast_cond_tree) {
             Ok(res_cond_tree) => assert_eq!(res_cond_tree, expected_sql_cond_tree),
-            Err(e) => panic!("Translation failed: {:?}", e),
+            Err(e) => assert!(false, "Translation failed: {:?}", e),
+        }
+    }
+
+    #[test]
+    fn test_translate_condition_column_comparison() {
+        let ast_cond_tree = ast::ConditionTree::Comparison(TestCondition {
+            column: "salary".to_string(),
+            operator: ">".to_string(),
+            value: ast::AstExpressionValue::ColumnIdentifier("avg_salary".to_string()),
+        });
+        let expected_sql_cond_tree =
+            commands::SqlConditionTree::Comparison(commands::SqlSimpleCondition {
+                column: "salary".to_string(),
+                operator: ">".to_string(),
+                value: commands::ConditionValue::Column("avg_salary".to_string()),
+            });
+        match translate_condition_tree_to_sql_condition_tree(&ast_cond_tree) {
+            Ok(res_cond_tree) => assert_eq!(res_cond_tree, expected_sql_cond_tree),
+            Err(e) => assert!(false, "Translation failed: {:?}", e),
         }
     }
 
@@ -562,7 +586,7 @@ mod tests {
                 assert!(order_by.is_none()); // Added
                 assert!(limit.is_none()); // Added
             }
-            _ => panic!("Expected Command::Select"),
+            _ => assert!(false, "Expected Command::Select"),
         }
     }
 
@@ -600,14 +624,14 @@ mod tests {
                 if let Some(commands::SqlConditionTree::Comparison(simple_cond)) = condition {
                     assert_eq!(simple_cond.column, "id");
                     assert_eq!(simple_cond.operator, "=");
-                    assert_eq!(simple_cond.value, DataType::Integer(101));
+                    assert_eq!(simple_cond.value, commands::ConditionValue::Literal(DataType::Integer(101)));
                 } else {
-                    panic!("Expected Comparison condition tree variant");
+                    assert!(false, "Expected Comparison condition tree variant");
                 }
                 assert!(order_by.is_none());
                 assert!(limit.is_none());
             }
-            _ => panic!("Expected Command::Select"),
+            _ => assert!(false, "Expected Command::Select"),
         }
     }
 
@@ -642,12 +666,12 @@ mod tests {
                 assert!(condition.is_some());
                 if let Some(commands::SqlConditionTree::Comparison(simple_cond)) = condition {
                     assert_eq!(simple_cond.column, "product_id");
-                    assert_eq!(simple_cond.value, DataType::String("XYZ123".to_string()));
+                    assert_eq!(simple_cond.value, commands::ConditionValue::Literal(DataType::String("XYZ123".to_string())));
                 } else {
-                    panic!("Expected Comparison condition tree variant for Update");
+                    assert!(false, "Expected Comparison condition tree variant for Update");
                 }
             }
-            _ => panic!("Expected Command::Update"),
+            _ => assert!(false, "Expected Command::Update"),
         }
     }
 }

@@ -77,26 +77,30 @@ fn main() -> Result<()> {
 
 fn check_module_sizes() -> Result<()> {
     println!("🔍 Checking module sizes (SLAP principle: <300 lines)...");
-    
+
     let mut violations = Vec::new();
     let mut total_modules = 0;
-    
+
     for entry in WalkDir::new("src").into_iter().filter_map(|e| e.ok()) {
         let path = entry.path();
         if path.extension().and_then(|s| s.to_str()) == Some("rs") {
             total_modules += 1;
             let content = fs::read_to_string(path)
                 .with_context(|| format!("Failed to read {}", path.display()))?;
-            
+
             let line_count = content.lines().count();
-            
+
             if line_count > 300 {
                 violations.push(format!("{}: {} lines", path.display(), line_count));
-                println!("⚠️  {} has {} lines (exceeds 300 line limit)", path.display(), line_count);
+                println!(
+                    "⚠️  {} has {} lines (exceeds 300 line limit)",
+                    path.display(),
+                    line_count
+                );
             }
         }
     }
-    
+
     if violations.is_empty() {
         println!("✅ All {} modules comply with 300-line limit", total_modules);
     } else {
@@ -106,7 +110,7 @@ fn check_module_sizes() -> Result<()> {
         }
         println!("\n💡 Consider splitting large modules using SOLID principles");
     }
-    
+
     Ok(())
 }
 
@@ -144,7 +148,7 @@ fn create_naming_violation_patterns() -> Vec<(Regex, &'static str)> {
 /// Returns error if file system access fails or regex operations fail
 fn find_naming_violations(problematic_patterns: &[(Regex, &str)]) -> Result<Vec<String>> {
     let mut violations = Vec::new();
-    
+
     for entry in WalkDir::new("src").into_iter().filter_map(|e| e.ok()) {
         let path = entry.path();
         if path.extension().and_then(|s| s.to_str()) == Some("rs") {
@@ -225,10 +229,10 @@ fn report_naming_results(violations: &[String]) {
 
 fn generate_tests() -> Result<()> {
     println!("🔍 Analyzing test coverage gaps and generating property-based tests...");
-    
+
     // This would analyze the codebase and generate comprehensive tests
     // For now, we'll create a template for property-based testing
-    
+
     let test_template = r#"
 #[cfg(test)]
 mod property_tests {
@@ -278,7 +282,7 @@ mod property_tests {
     }
 }
 "#;
-    
+
     let test_path = Path::new("src/tests/generated_property_tests.rs");
     if !test_path.exists() {
         if let Some(parent) = test_path.parent() {
@@ -289,7 +293,7 @@ mod property_tests {
     } else {
         println!("✅ Property-based test file already exists");
     }
-    
+
     Ok(())
 }
 
@@ -309,7 +313,7 @@ fn analyze_complexity() -> Result<()> {
 /// Returns error if file system access fails or regex compilation fails
 fn find_high_complexity_functions() -> Result<Vec<String>> {
     let mut high_complexity_functions = Vec::new();
-    
+
     for entry in WalkDir::new("src").into_iter().filter_map(|e| e.ok()) {
         let path = entry.path();
         if path.extension().and_then(|s| s.to_str()) == Some("rs") {
@@ -406,16 +410,16 @@ fn report_complexity_results(high_complexity_functions: &[String]) {
 
 fn audit_todos() -> Result<()> {
     println!("🔍 Auditing TODO/FIXME/hack comments...");
-    
+
     let todo_regex = Regex::new(r"(?i)(TODO|FIXME|XXX|HACK|BUG):\s*(.+)")?;
     let mut todo_items = Vec::new();
-    
+
     for entry in WalkDir::new("src").into_iter().filter_map(|e| e.ok()) {
         let path = entry.path();
         if path.extension().and_then(|s| s.to_str()) == Some("rs") {
             let content = fs::read_to_string(path)
                 .with_context(|| format!("Failed to read {}", path.display()))?;
-            
+
             for (line_num, line) in content.lines().enumerate() {
                 if let Some(captures) = todo_regex.captures(line) {
                     todo_items.push(format!(
@@ -429,7 +433,7 @@ fn audit_todos() -> Result<()> {
             }
         }
     }
-    
+
     if todo_items.is_empty() {
         println!("✅ No TODO/FIXME items found - codebase is complete");
     } else {
@@ -439,63 +443,69 @@ fn audit_todos() -> Result<()> {
         }
         println!("\n💡 Consider resolving these items for production readiness");
     }
-    
+
     Ok(())
 }
 
 fn check_design_patterns() -> Result<()> {
     println!("🔍 Checking database engineering design patterns...");
-    
+
     let mut violations = Vec::new();
-    
+
     for entry in WalkDir::new("src").into_iter().filter_map(|e| e.ok()) {
         let path = entry.path();
         if path.extension().and_then(|s| s.to_str()) == Some("rs") {
             let content = fs::read_to_string(path)
                 .with_context(|| format!("Failed to read {}", path.display()))?;
-            
+
             // Check for common anti-patterns in database code
-            
+
             // 1. Excessive cloning
             let clone_count = content.matches(".clone()").count();
             if clone_count > 20 {
                 violations.push(format!(
                     "{}: Excessive cloning ({} instances) - consider borrowing or Cow",
-                    path.display(), clone_count
+                    path.display(),
+                    clone_count
                 ));
             }
-            
+
             // 2. Hardcoded magic numbers (should use constants)
             let magic_number_regex = Regex::new(r"\b(?:1024|4096|8192|65536)\b")?;
             let magic_count = magic_number_regex.find_iter(&content).count();
             if magic_count > 5 {
                 violations.push(format!(
                     "{}: Magic numbers detected ({} instances) - use constants module",
-                    path.display(), magic_count
+                    path.display(),
+                    magic_count
                 ));
             }
-            
+
             // 3. Large functions (>50 lines approximate)
             let lines = content.lines().collect::<Vec<_>>();
             let mut in_function = false;
             let mut function_lines = 0;
             let mut current_function = String::new();
-            
+
             for line in lines {
-                if line.trim_start().starts_with("fn ") || line.trim_start().starts_with("pub fn ") {
+                if line.trim_start().starts_with("fn ") || line.trim_start().starts_with("pub fn ")
+                {
                     in_function = true;
                     function_lines = 0;
                     if let Some(fn_name) = line.split_whitespace().nth(1) {
-                        current_function = fn_name.split('(').next().unwrap_or("unknown").to_string();
+                        current_function =
+                            fn_name.split('(').next().unwrap_or("unknown").to_string();
                     }
                 }
-                
+
                 if in_function {
                     function_lines += 1;
                     if line.trim() == "}" && function_lines > 50 {
                         violations.push(format!(
                             "{}: Large function '{}' ({} lines) - violates SLAP principle",
-                            path.display(), current_function, function_lines
+                            path.display(),
+                            current_function,
+                            function_lines
                         ));
                         in_function = false;
                     } else if line.trim() == "}" {
@@ -503,7 +513,7 @@ fn check_design_patterns() -> Result<()> {
                     }
                 }
             }
-            
+
             // 4. Missing error documentation
             if content.contains("-> Result<") && !content.contains("# Errors") {
                 violations.push(format!(
@@ -513,7 +523,7 @@ fn check_design_patterns() -> Result<()> {
             }
         }
     }
-    
+
     if violations.is_empty() {
         println!("✅ All design patterns follow database engineering best practices");
     } else {
@@ -522,13 +532,13 @@ fn check_design_patterns() -> Result<()> {
             println!("   {}", violation);
         }
     }
-    
+
     Ok(())
 }
 
 fn run_all_checks() -> Result<()> {
     println!("🚀 Running comprehensive database engineering quality checks...\n");
-    
+
     check_module_sizes()?;
     println!();
     audit_naming_conventions()?;
@@ -541,11 +551,11 @@ fn run_all_checks() -> Result<()> {
     println!();
     database_validation()?;
     println!();
-    
+
     // Generate summary report
     let report_path = "docs/quality_report.json";
     println!("📊 Generating quality report at {}", report_path);
-    
+
     // This would collect all the data from above checks
     let summary = QualitySummary {
         total_modules: 0, // Would be calculated
@@ -556,7 +566,7 @@ fn run_all_checks() -> Result<()> {
         pattern_violations: 0,
         overall_score: 85.0, // Example score
     };
-    
+
     let report = QualityReport {
         module_sizes: HashMap::new(),
         naming_issues: Vec::new(),
@@ -565,31 +575,34 @@ fn run_all_checks() -> Result<()> {
         design_pattern_violations: Vec::new(),
         summary,
     };
-    
+
     fs::write(report_path, serde_json::to_string_pretty(&report)?)?;
-    
+
     println!("✅ Quality analysis complete. Check {} for detailed report.", report_path);
-    
+
     Ok(())
 }
 
 fn database_validation() -> Result<()> {
     println!("🔍 Running database engineering validation...");
-    
+
     match database_validation::check_database_patterns() {
         Ok(violations) => {
             let report = database_validation::generate_database_report(&violations);
-            
+
             // Write report to file
             let report_path = "docs/database_engineering_report.md";
             fs::write(report_path, &report)?;
-            
+
             if violations.total_violations() == 0 {
                 println!("✅ All database engineering patterns are following best practices!");
             } else {
-                println!("⚠️  Found {} database engineering violations:", violations.total_violations());
+                println!(
+                    "⚠️  Found {} database engineering violations:",
+                    violations.total_violations()
+                );
                 println!("   📊 Full report saved to {}", report_path);
-                
+
                 // Print summary
                 println!("   🔒 ACID violations: {}", violations.acid_violations.len());
                 println!("   ⚡ Transaction safety: {}", violations.transaction_safety.len());
@@ -603,6 +616,6 @@ fn database_validation() -> Result<()> {
             println!("❌ Database validation failed: {}", e);
         }
     }
-    
+
     Ok(())
 }

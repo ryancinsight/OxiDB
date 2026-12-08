@@ -498,6 +498,7 @@ impl EcommerceDB {
         })
     }
 
+    #[allow(dead_code)]
     fn row_to_cart(&mut self, row: &Row) -> Result<ShoppingCart, OxidbError> {
         Ok(ShoppingCart {
             user_id: self.get_string(

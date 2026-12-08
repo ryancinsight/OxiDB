@@ -1,7 +1,7 @@
 // src/core/query/executor/processors.rs
 
-use crate::core::common::OxidbError;
 use crate::core::common::types::ColumnType;
+use crate::core::common::OxidbError;
 use crate::core::query::commands::Command;
 use crate::core::query::executor::{ExecutionResult, QueryExecutor};
 use crate::core::storage::engine::traits::KeyValueStore;
@@ -86,8 +86,7 @@ impl<S: KeyValueStore<Vec<u8>, Vec<u8>> + Send + Sync + 'static> CommandProcesso
                             // Only generate auto-increment value if no explicit value was provided (NULL or missing)
                             if current_value == DataType::Null {
                                 let table_column = format!("{}.{}", table_name, col_def.name);
-                                let next_id = executor
-                                    .next_auto_increment(&table_column)?;
+                                let next_id = executor.next_auto_increment(&table_column)?;
                                 let auto_value = match col_def.data_type {
                                     ColumnType::Integer => DataType::Integer(next_id),
                                     _ => return Err(OxidbError::Execution(
@@ -250,23 +249,22 @@ impl<S: KeyValueStore<Vec<u8>, Vec<u8>> + Send + Sync + 'static> CommandProcesso
                     feature: "SimilaritySearch command processing".to_string(),
                 })
             }
-            Self::DropTable { table_name: _table_name, if_exists: _if_exists } => {
-                // TODO: Implement actual call to an executor method for drop table
-                // executor.handle_drop_table(table_name.clone(), *if_exists)
-                Err(OxidbError::NotImplemented {
-                    feature: "DropTable command processing".to_string(),
-                })
+            Self::DropTable { table_name, if_exists } => {
+                executor.handle_drop_table(table_name.clone(), *if_exists)
             }
             Self::ParameterizedSql { statement, parameters } => {
                 // Handle parameterized SQL execution
                 // Convert Statement to string representation and parameters to DataType slice
                 let statement_str = format!("{:?}", statement); // Placeholder - should be proper SQL string
-                let param_datatypes: Vec<DataType> = parameters.iter().map(|param| {
-                    // Convert ParamValue to DataType - this is a simplification
-                    // In a real implementation, there would be proper conversion logic
-                    DataType::String(format!("{:?}", param))
-                }).collect();
-                
+                let param_datatypes: Vec<DataType> = parameters
+                    .iter()
+                    .map(|param| {
+                        // Convert ParamValue to DataType - this is a simplification
+                        // In a real implementation, there would be proper conversion logic
+                        DataType::String(format!("{:?}", param))
+                    })
+                    .collect();
+
                 executor.execute_parameterized_statement(&statement_str, &param_datatypes)
             }
         }

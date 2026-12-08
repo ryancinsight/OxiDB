@@ -318,7 +318,7 @@ impl ECommerceService {
 
         // Calculate total amount and validate stock
         let mut total_amount = 0.0;
-        for _product_id in &product_ids {
+        for &_product_id in &product_ids {
             // In a real scenario, we'd fetch each product and check stock
             total_amount += 29.99; // Simplified for demo
         }
@@ -589,5 +589,4 @@ trait TestDataGenerator {
 impl TestDataGenerator for DatabaseRepository {}
 
 // Add chrono dependency for timestamps
-use chrono;
-use rand;
+// Removed unused imports

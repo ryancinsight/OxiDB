@@ -3020,3 +3020,135 @@ dependencies = [
  "quote",
  "syn",
 ]
+
+[[patch.unused]]
+name = "melinoe"
+version = "0.10.2"
+
+[[patch.unused]]
+name = "consus-compression"
+version = "0.5.0"
+
+[[patch.unused]]
+name = "consus-core"
+version = "0.5.0"
+
+[[patch.unused]]
+name = "consus-raster"
+version = "0.5.1"
+
+[[patch.unused]]
+name = "consus-zarr"
+version = "0.6.0"
+
+[[patch.unused]]
+name = "consus-zip"
+version = "0.5.0"
+
+[[patch.unused]]
+name = "metis-ui-lang"
+version = "0.5.0"
+
+[[patch.unused]]
+name = "metis-web"
+version = "0.5.0"
+
+[[patch.unused]]
+name = "mnemosyne-memory"
+version = "0.10.2"
+
+[[patch.unused]]
+name = "mnemosyne-memory-core"
+version = "0.3.0"
+
+[[patch.unused]]
+name = "leto"
+version = "0.52.1"
+
+[[patch.unused]]
+name = "moirai-async"
+version = "0.12.0"
+
+[[patch.unused]]
+name = "moirai-core"
+version = "0.12.0"
+
+[[patch.unused]]
+name = "moirai-crypto"
+version = "0.12.1"
+
+[[patch.unused]]
+name = "moirai-executor"
+version = "0.12.0"
+
+[[patch.unused]]
+name = "moirai-http"
+version = "0.12.0"
+
+[[patch.unused]]
+name = "moirai-pal"
+version = "0.12.0"
+
+[[patch.unused]]
+name = "moirai-quic"
+version = "0.12.0"
+
+[[patch.unused]]
+name = "moirai-runtime"
+version = "0.12.0"
+
+[[patch.unused]]
+name = "moirai-transport"
+version = "0.12.0"
+
+[[patch.unused]]
+name = "moirai-webview"
+version = "0.12.0"
+
+[[patch.unused]]
+name = "athena-core"
+version = "0.3.3"
+
+[[patch.unused]]
+name = "athena-leto"
+version = "0.3.3"
+
+[[patch.unused]]
+name = "themis-topology"
+version = "0.11.5"
+
+[[patch.unused]]
+name = "gaia-mesh"
+version = "0.6.10"
+
+[[patch.unused]]
+name = "horae-civil-time"
+version = "0.1.0"
+
+[[patch.unused]]
+name = "hermes-simd"
+version = "0.10.0"
+
+[[patch.unused]]
+name = "apollo-dctdst-core"
+version = "0.17.2"
+
+[[patch.unused]]
+name = "apollo-fft"
+version = "0.29.5"
+
+[[patch.unused]]
+name = "coeus-autograd"
+version = "0.16.0"
+
+[[patch.unused]]
+name = "coeus-core"
+version = "0.16.0"
+
+[[patch.unused]]
+name = "coeus-ops"
+version = "0.16.0"
+
+[[patch.unused]]
+name = "coeus-tensor"
+version = "0.16.0"
